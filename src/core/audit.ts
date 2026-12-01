@@ -108,7 +108,7 @@ export function auditSchedule(s: Schedule, nurses: Nurse[], cfg: Config): AuditR
     }
   }
 
-  // 每日人數與 Leader
+  // 每日各班人數
   const dailyCounts: AuditReport['dailyCounts'] = {}
   for (const c of codes) dailyCounts[c] = []
   for (let d = 1; d <= DAYS; d++) {

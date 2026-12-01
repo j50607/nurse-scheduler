@@ -35,7 +35,7 @@ export default defineComponent({
       const { schedule, remaining } = repairSchedule(first, nurses, cfg)
       store.schedule.value = schedule
       store.report.value = auditSchedule(schedule, nurses, cfg)
-      msg.value = remaining.length ? `已生成班表，但仍有 ${remaining.length} 項未達成，可使用「手動調整模式」微調。` : '已生成班表，人數、Leader 與天數皆符合需求。'
+      msg.value = remaining.length ? `已生成班表，但仍有 ${remaining.length} 項未達成，可使用「手動調整模式」微調。` : '已生成班表，各班人數與天數皆符合需求。'
       busy.value = false
     }
     const check = () => {
