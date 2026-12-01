@@ -1,11 +1,6 @@
 import type { Config, Nurse, Home } from './types'
 import { defaultShifts } from './shifts'
 
-const NAMES = [
-  '王麗華', '陳美玲', '李文傑', '林雅雯', '張志明', '吳佩珊', '黃國慶', '許瑋倫',
-  '鄭智豪', '謝宜君', '郭家豪', '洪曉萍', '曾俊彥', '蔡欣怡', '楊凱翔', '簡郁婷',
-  '羅啟明', '莊子萱', '潘偉銘', '蘇芳儀', '高敏慧', '馮柏翰',
-]
 const LEADERS = new Set([1, 2, 3, 12, 13, 14, 18, 19, 20])
 const FLEX = new Set([1, 2, 13, 14, 18, 19])
 const LAST: Record<number, string> = { 2: '1D', 6: '5D', 12: '1E', 18: '1N' }
@@ -17,11 +12,11 @@ function homeOf(id: number): Home {
 }
 
 export function defaultNurses(): Nurse[] {
-  return NAMES.map((name, i) => {
+  return Array.from({ length: 22 }, (_, i) => {
     const id = i + 1
     return {
       id,
-      name,
+      name: '',
       title: id === 1 ? '副護理長' : '護理師',
       last: LAST[id] ?? '2off',
       role: LEADERS.has(id) ? 'Leader' : 'Staff',

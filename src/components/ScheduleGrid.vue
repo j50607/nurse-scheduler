@@ -6,6 +6,7 @@ import type { AuditReport } from '../core/audit'
 import { isWork } from '../core/audit'
 import { dateOf, isHoliday } from '../core/calendar'
 import { activeShifts, shiftDef } from '../core/shifts'
+import { displayName } from '../core/nurse'
 
 const WD = ['日', '一', '二', '三', '四', '五', '六']
 
@@ -59,7 +60,7 @@ export default defineComponent({
     )
     const isPicked = (id: number, d: number) => props.picked.some(p => p.nurseId === id && p.day === d)
     const click = (nurseId: number, day: number) => props.manual && emit('pick', { nurseId, day })
-    return { days, act, label, head, rows, cellStyle, isPicked, click }
+    return { displayName, days, act, label, head, rows, cellStyle, isPicked, click }
   },
 })
 </script>
@@ -77,7 +78,7 @@ export default defineComponent({
       </thead>
       <tbody>
         <tr v-for="r in rows" :key="r.n.id">
-          <td class="nm">{{ r.n.name }}<small v-if="r.tag"> {{ r.tag }}</small></td>
+          <td class="nm">{{ displayName(r.n) }}<small v-if="r.tag"> {{ r.tag }}</small></td>
           <td class="info">{{ r.n.title }}</td>
           <td class="info">{{ r.n.last }}</td>
           <td

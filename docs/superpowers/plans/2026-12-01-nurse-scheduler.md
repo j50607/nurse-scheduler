@@ -45,7 +45,7 @@
   - `type Schedule = Record<number, Shift[]>`（key 為護理師 id，陣列長 28）
 - Produces（`defaults.ts`）：`defaultNurses(): Nurse[]`、`defaultConfig(): Config`
 
-- [ ] **Step 1:** 寫失敗測試 `defaults.test.ts`：`defaultNurses().length === 22`；第 1 人 `name='王麗華'`、`title='副護理長'`、`flex=true`；第 6 人 `last='5D'`；每人 `targetDays===20`；`defaultConfig().demand.D` 等於 `{weekday:7,weekdayLeader:1,holiday:6,holidayLeader:1}`。
+- [ ] **Step 1:** 寫失敗測試 `defaults.test.ts`：`defaultNurses().length === 22`；第 1 人 `name='測試1'`、`title='副護理長'`、`flex=true`；第 6 人 `last='5D'`；每人 `targetDays===20`；`defaultConfig().demand.D` 等於 `{weekday:7,weekdayLeader:1,holiday:6,holidayLeader:1}`。
 - [ ] **Step 2:** 用 `npm create vite@latest . -- --template vue-ts` 建立骨架，加入 `vitest`、`xlsx`；`package.json` 加 `"test": "vitest run"`。執行 `npm test`，預期因 `defaults` 不存在而失敗。
 - [ ] **Step 3:** 實作 `types.ts` 與 `defaults.ts`。22 人姓名與設定依原站預填：1–11 常駐 D、12–17 常駐 E、18–22 常駐 N；Leader 為 1、2、3、12、13、14、18、19、20；Flexible 為 1、2、13、14、18、19；最後排班除 2 號 `1D`、6 號 `5D`、12 號 `1E`、18 號 `1N` 外皆 `2off`。
 - [ ] **Step 4:** `npm test`，預期全部通過。
@@ -99,9 +99,9 @@
   - `auditSchedule(s: Schedule, nurses: Nurse[], cfg: Config): AuditReport`
 
 - [ ] **Step 1:** 用手工小班表測試，斷言訊息字串與原站一致：
-  - 連續上班：`'王麗華 第17天連續上班5天'`（warning）；連續 6 天以上為 severe。
-  - 模式：`'王麗華 (D→E) 有3處「一天上班一天休息」模式 (建議使用「逐日優先調整」功能優化)'`（pattern）。
-  - 其他：`'第5天D班缺少1位Leader'`、`'第1天N班有4人，需求為3人'`、`'張志明 工作18天，與目標20天相差2天'`。
+  - 連續上班：`'測試1 第17天連續上班5天'`（warning）；連續 6 天以上為 severe。
+  - 模式：`'測試1 (D→E) 有3處「一天上班一天休息」模式 (建議使用「逐日優先調整」功能優化)'`（pattern）。
+  - 其他：`'第5天D班缺少1位Leader'`、`'第1天N班有4人，需求為3人'`、`'測試5 工作18天，與目標20天相差2天'`。
   - 預約不上班日有排班 → severe。
 - [ ] **Step 2:** 執行，預期失敗。
 - [ ] **Step 3:** 實作 `auditSchedule`：逐人掃連續上班、「班-休-班」模式、與目標天數差；逐日逐班比對人數與 Leader；最後排班規則（`5D` 之類已滿連續上限者第 1 天須為 off，否則 `last`）。

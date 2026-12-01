@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { defaultNurses, defaultConfig } from './defaults'
+import { defaultConfig } from './defaults'
+import { defaultNurses } from './fixtures.testutil'
 import { trySwap } from './swap'
 import type { Schedule, Shift } from './types'
 

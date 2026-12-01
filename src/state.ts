@@ -90,7 +90,6 @@ export function createStore(storage: StorageLike | null = typeof localStorage !=
       nurses[i].name = name
     })
   }
-  const fillDefaultNames = () => defaultNurses().forEach((d, i) => nurses[i] && (nurses[i].name = d.name))
   const fillDefaultRoles = () =>
     defaultNurses().forEach((d, i) => {
       if (nurses[i]) {
@@ -99,7 +98,7 @@ export function createStore(storage: StorageLike | null = typeof localStorage !=
       }
     })
 
-  return { page, nurses, cfg, schedule, report, assignments, step1Done, step1Message, applySnapshot, saveLocal, loadLocal, clearAll, addNurse, removeLast, fillNames, fillDefaultNames, fillDefaultRoles }
+  return { page, nurses, cfg, schedule, report, assignments, step1Done, step1Message, applySnapshot, saveLocal, loadLocal, clearAll, addNurse, removeLast, fillNames, fillDefaultRoles }
 }
 
 let shared: ReturnType<typeof createStore> | null = null

@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest'
 import { defaultNurses, defaultConfig } from './defaults'
 
 describe('defaults', () => {
-  it('預填 22 人且第 1 人為副護理長王麗華（可花班）', () => {
+  it('預填 22 個空白姓名的位置，第 1 人為副護理長（可花班）', () => {
     const n = defaultNurses()
     expect(n.length).toBe(22)
-    expect(n[0].name).toBe('王麗華')
+    expect(n.every(x => x.name === '')).toBe(true)
     expect(n[0].title).toBe('副護理長')
     expect(n[0].flex).toBe(true)
   })

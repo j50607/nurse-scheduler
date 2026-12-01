@@ -19,11 +19,11 @@ export default defineComponent({
 <template>
   <section class="card">
     <h2>護理人力資料表</h2>
-    <p class="lead">已預填 {{ nurses.length }} 人。可直接在表格內修改，變更會自動儲存在瀏覽器。</p>
+    <p class="lead">共 {{ nurses.length }} 位。請在「姓名」欄輸入真實姓名（或用上方批量輸入），其他設定可直接在表格內修改，變更會自動儲存在瀏覽器。</p>
     <el-table :data="nurses" max-height="560" size="small">
       <el-table-column label="編號" prop="id" width="64" align="center" />
       <el-table-column label="姓名" min-width="110">
-        <template #default="{ row }"><el-input v-model="row.name" class="cellinput" /></template>
+        <template #default="{ row }"><el-input v-model="row.name" class="cellinput" placeholder="輸入姓名" /></template>
       </el-table-column>
       <el-table-column label="職稱" min-width="110">
         <template #default="{ row }"><el-input v-model="row.title" class="cellinput" /></template>

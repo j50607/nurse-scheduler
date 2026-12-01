@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import * as XLSX from 'xlsx'
-import { defaultNurses, defaultConfig } from './defaults'
+import { defaultConfig } from './defaults'
+import { defaultNurses } from './fixtures.testutil'
 import { buildTemplate, parseBlockedDates, exportSchedule } from './excel'
 import type { Schedule, Shift } from './types'
 
@@ -19,7 +20,7 @@ describe('excel', () => {
     expect(r.nurses.length).toBe(22)
   })
   it('找不到編號或有無效日期時回報 warning 而不丟例外', () => {
-    const ws = XLSX.utils.aoa_to_sheet([['編號', '姓名', '預約不上班日期'], [99, '不存在', '1'], [2, '陳美玲', '3, 40, x']])
+    const ws = XLSX.utils.aoa_to_sheet([['編號', '姓名', '預約不上班日期'], [99, '不存在', '1'], [2, '測試2', '3, 40, x']])
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, ws, 'S')
     const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer

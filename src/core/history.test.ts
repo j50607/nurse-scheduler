@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { defaultNurses, defaultConfig } from './defaults'
+import { defaultConfig } from './defaults'
+import { defaultNurses } from './fixtures.testutil'
 import { auditSchedule } from './audit'
 import { createRecord, MemoryRepo, serializeBackup, parseBackup, importRecords } from './history'
 import type { Schedule, Shift } from './types'
@@ -21,7 +22,7 @@ describe('createRecord', () => {
     const r = createRecord('快照', nurses, defaultConfig(), s, new Date(), () => 'x')
     nurses[0].name = '被改掉'
     s[4][0] = 'N'
-    expect(r.nurses[0].name).toBe('王麗華')
+    expect(r.nurses[0].name).toBe('測試1')
     expect(r.schedule[4][0]).toBe('E')
   })
   it('摘要與稽核結果一致，並記錄期間與儲存時間', () => {

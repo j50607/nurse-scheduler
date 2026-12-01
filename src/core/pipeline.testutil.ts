@@ -1,4 +1,5 @@
-import { defaultNurses, defaultConfig } from './defaults'
+import { defaultConfig } from './defaults'
+import { defaultNurses } from './fixtures.testutil'
 import { calcStats, autoFillTargets } from './stats'
 import { analyzeSupport, buildStep1 } from './support'
 import type { Config, Nurse } from './types'

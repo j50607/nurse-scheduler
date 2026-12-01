@@ -1,6 +1,7 @@
 import type { Config, Nurse, WorkShift } from './types'
 import { DAYS } from './types'
 import { shiftNeed } from './calendar'
+import { displayName } from './nurse'
 
 export interface SupportAssignment {
   nurseId: number
@@ -55,7 +56,7 @@ export function buildStep1(nurses: Nurse[], cfg: Config): { assignments: Support
     return { assignments, message: wanted ? '無支援人力：沒有可花班人員可承擔支援天數' : '無支援人力：不需要支援' }
   }
   const lines = assignments.map(a => {
-    const nm = nurses.find(n => n.id === a.nurseId)!.name
+    const nm = displayName(nurses.find(n => n.id === a.nurseId)!)
     return `${nm} ${a.from}→${a.to} 支援 ${a.days} 天（從第${a.startDay}天開始連續安排，避開前2天和最後2天）`
   })
   return { assignments, message: `四周班表第一步完成！\n${lines.join('\n')}\n請點擊「生成班表第二步」生成完整班表。` }

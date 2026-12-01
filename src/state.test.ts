@@ -29,7 +29,7 @@ describe('store', () => {
     s.nurses[0].name = '改過'
     s.saveLocal()
     s.clearAll()
-    expect(s.nurses[0].name).toBe('王麗華')
+    expect(s.nurses[0].name).toBe('')
     expect(storage.getItem('nurse-scheduler:v1')).toBeNull()
   })
   it('addNurse / removeLast', () => {
@@ -48,7 +48,8 @@ describe('store', () => {
   })
 })
 
-import { defaultNurses, defaultConfig } from './core/defaults'
+import { defaultConfig } from './core/defaults'
+import { defaultNurses } from './core/fixtures.testutil'
 import { createRecord } from './core/history'
 import type { Schedule, Shift } from './core/types'
 

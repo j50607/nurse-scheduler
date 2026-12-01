@@ -148,11 +148,10 @@ export default defineComponent({
       <h2>快速批量輸入護理師姓名</h2>
       <p class="lead">以逗號分隔，依序填入下方資料表。</p>
       <div class="row">
-        <el-input class="grow" v-model="nameText" placeholder="例如：王麗華, 陳美玲, 李文傑…" />
+        <el-input class="grow" v-model="nameText" placeholder="例如：小美, 小華, 小明…" />
         <el-button type="primary" round @click="store.fillNames(nameText)">填入姓名欄位</el-button>
       </div>
       <div class="row" style="margin-top: 12px">
-        <el-button round size="small" @click="store.fillDefaultNames">填入預設姓名</el-button>
         <el-button round size="small" @click="store.fillDefaultRoles">填入預設職稱</el-button>
       </div>
     </section>
