@@ -105,3 +105,27 @@ describe('舊版存檔相容（平日／假日人數、Leader 人數）', () => 
     expect(s.report.value).not.toBeNull()
   })
 })
+
+describe('復原移除與姓名長度', () => {
+  it('removeLast 之後可以 undoRemove 還原同一位', () => {
+    const s = createStore(memory())
+    s.nurses[21].name = '最後一位'
+    s.removeLast()
+    expect(s.nurses.length).toBe(21)
+    expect(s.undoRemove()).toBe(true)
+    expect(s.nurses.length).toBe(22)
+    expect(s.nurses[21].name).toBe('最後一位')
+    expect(s.undoRemove()).toBe(false) // 只能復原一次
+  })
+  it('名單為空時 removeLast 不出錯', () => {
+    const s = createStore(memory())
+    s.nurses.splice(0, s.nurses.length)
+    expect(() => s.removeLast()).not.toThrow()
+    expect(s.undoRemove()).toBe(false)
+  })
+  it('批量輸入的姓名超過 30 字會被截斷', () => {
+    const s = createStore(memory())
+    s.fillNames('a'.repeat(50))
+    expect(s.nurses[0].name.length).toBe(30)
+  })
+})

@@ -31,7 +31,9 @@ export default defineComponent({
   <div>
     <nav class="nav">
       <div class="brand">護理排班</div>
-      <el-segmented v-model="tab" :options="options" />
+      <el-tooltip :disabled="store.step1Done.value" content="請先在輸入設定按「確認資料並前往排班」" placement="bottom">
+        <el-segmented v-model="tab" :options="options" />
+      </el-tooltip>
     </nav>
     <InputPage v-if="store.page.value === 'input'" />
     <SchedulePage v-else-if="store.page.value === 'schedule'" />

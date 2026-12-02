@@ -75,20 +75,30 @@ function repairOnce(
   input: Schedule,
   nurses: Nurse[],
   cfg: Config,
-  opts: { maxIter?: number; seed?: number } = {},
-): { schedule: Schedule; remaining: Issue[] } {
+  opts: { maxIter?: number; seed?: number; deadline?: number } = {},
+): { schedule: Schedule; remaining: Issue[]; timedOut: boolean } {
   const maxIter = opts.maxIter ?? 30000
   const rnd = mulberry32(opts.seed ?? 1)
   const cur: Schedule = {}
   for (const k of Object.keys(input)) cur[Number(k)] = [...input[Number(k)]]
   const staff = nurses.filter(n => n.home !== 'C')
   const codes = shiftCodes(cfg)
+  if (!staff.length) {
+    // 沒有可排班的人：無事可修，直接回報目前的稽核結果
+    const rep = auditSchedule(cur, nurses, cfg)
+    return { schedule: cur, remaining: rep.issues.filter(i => i.kind === 'severe' || i.kind === 'last' || i.kind === 'other'), timedOut: false }
+  }
+  let timedOut = false
   let curP = penalty(cur, nurses, cfg)
   let best: Schedule = structuredClone(cur)
   let bestP = curP
   const pickDay = () => Math.floor(rnd() * DAYS)
 
   for (let it = 0; it < maxIter && bestP > 0; it++) {
+    if (opts.deadline && (it & 127) === 0 && Date.now() > opts.deadline) {
+      timedOut = true
+      break
+    }
     const temp = 2 * (1 - it / maxIter) + 0.05
     const undo: Array<[number, number, Shift]> = []
     const set = (id: number, d: number, v: Shift) => {
@@ -148,27 +158,36 @@ function repairOnce(
 
   const report = auditSchedule(best, nurses, cfg)
   const remaining = report.issues.filter(i => i.kind === 'severe' || i.kind === 'last' || i.kind === 'other')
-  return { schedule: best, remaining }
+  return { schedule: best, remaining, timedOut }
 }
 
-/** 修補未達標時自動換 seed 重試（最多 8 次），回傳懲罰分最低者；結果仍可由 seed 重現 */
+/**
+ * 修補未達標時自動換 seed 重試（最多 8 次），回傳懲罰分最低者；結果仍可由 seed 重現。
+ * timeBudgetMs：總時間上限（毫秒）。超過即停止並回報 timedOut；不給就不限時（測試用，結果確定）。
+ */
 export function repairSchedule(
   input: Schedule,
   nurses: Nurse[],
   cfg: Config,
-  opts: { maxIter?: number; seed?: number } = {},
-): { schedule: Schedule; remaining: Issue[] } {
+  opts: { maxIter?: number; seed?: number; timeBudgetMs?: number } = {},
+): { schedule: Schedule; remaining: Issue[]; timedOut: boolean } {
   const seed = opts.seed ?? 1
+  const deadline = opts.timeBudgetMs != null ? Date.now() + opts.timeBudgetMs : undefined
   let best: { schedule: Schedule; remaining: Issue[] } | null = null
   let bestP = Infinity
+  let timedOut = false
   for (let k = 0; k < 8; k++) {
-    const r = repairOnce(input, nurses, cfg, { maxIter: opts.maxIter, seed: seed + k })
+    const r = repairOnce(input, nurses, cfg, { maxIter: opts.maxIter, seed: seed + k, deadline })
     const p = penalty(r.schedule, nurses, cfg)
     if (p < bestP) {
       best = r
       bestP = p
     }
     if (r.remaining.length === 0) break
+    if (r.timedOut || (deadline && Date.now() > deadline)) {
+      timedOut = true
+      break
+    }
   }
-  return best!
+  return { schedule: best!.schedule, remaining: best!.remaining, timedOut }
 }

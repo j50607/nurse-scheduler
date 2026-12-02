@@ -78,8 +78,11 @@ export default defineComponent({
       </thead>
       <tbody>
         <tr v-for="r in rows" :key="r.n.id">
-          <td class="nm">{{ displayName(r.n) }}<small v-if="r.tag"> {{ r.tag }}</small></td>
-          <td class="info">{{ r.n.title }}</td>
+          <td class="nm" :title="`${r.n.id}號 ${displayName(r.n)}${r.n.title ? '・' + r.n.title : ''}`">
+            <div class="nmline"><span class="idno">{{ r.n.id }}</span><span class="nmtext">{{ displayName(r.n) }}</span></div>
+            <div v-if="r.tag" class="nmtag">{{ r.tag }}</div>
+          </td>
+          <td class="info" :title="r.n.title"><div class="ttlcell">{{ r.n.title }}</div></td>
           <td class="info">{{ r.n.last }}</td>
           <td
             v-for="d in days"

@@ -13,8 +13,8 @@ export default defineComponent({
       '花班設定，每個班別1-2位可花班。',
       '輸入最後排班和預約不上班日期，用編號帶入。',
       '按下「分析人天數分配」，顯示三班過剩/不足情況。',
-      '按下「四周班表第一步」，確認資料正確。',
-      '按下「生成完整班表（第二步）」自動生成班表。',
+      '按下「確認資料並前往排班」，確認資料正確。',
+      '按下「自動排班」自動生成班表。',
       '班表不符規定，可使用「手動調整模式」。',
       '選定兩個排班格，自動稽核後交換。',
       '班表符合規定後，按「匯出 Excel」。',
@@ -26,7 +26,7 @@ export default defineComponent({
 </script>
 
 <template>
-  <section class="card">
+  <section class="card tight">
     <el-collapse model-value="guide" accordion>
       <el-collapse-item title="操作指南 · 14 個步驟" name="guide">
         <ol class="steps">

@@ -2,7 +2,7 @@ import type { Config, Nurse, Schedule, Shift } from './types'
 import { DAYS } from './types'
 import { shiftNeed } from './calendar'
 import { restGap, shiftCodes } from './shifts'
-import { displayName } from './nurse'
+import { makeLabeler } from './nurse'
 
 export type IssueKind = 'severe' | 'warning' | 'last' | 'pattern' | 'other'
 
@@ -38,6 +38,7 @@ function crossLabel(n: Nurse, row: Shift[], codes: string[]): string {
 export function auditSchedule(s: Schedule, nurses: Nurse[], cfg: Config): AuditReport {
   const issues: Issue[] = []
   const codes = shiftCodes(cfg)
+  const label = makeLabeler(nurses)
   const add = (kind: IssueKind, text: string, nurseId?: number, day?: number) => issues.push({ kind, text, nurseId, day })
 
   for (const n of nurses) {
@@ -47,7 +48,7 @@ export function auditSchedule(s: Schedule, nurses: Nurse[], cfg: Config): AuditR
 
     // 預約不上班日
     for (const d of n.blocked) {
-      if (d >= 1 && d <= DAYS && isWork(row[d - 1])) add('severe', `${displayName(n)} 第${d}天為預約不上班日，卻被排班`, n.id, d)
+      if (d >= 1 && d <= DAYS && isWork(row[d - 1])) add('severe', `${label(n)} 第${d}天為預約不上班日，卻被排班`, n.id, d)
     }
 
     // 連續上班
@@ -63,11 +64,11 @@ export function auditSchedule(s: Schedule, nurses: Nurse[], cfg: Config): AuditR
         const total = run + (startsAtOne ? carry : 0)
         const endDay = d - 1
         if (startsAtOne && carry > 0 && total >= 6) {
-          add('last', `${displayName(n)} 最後排班${n.last}，第1天需休息`, n.id, 1)
+          add('last', `${label(n)} 最後排班${n.last}，第1天需休息`, n.id, 1)
         } else if (total >= 6) {
-          add('severe', `${displayName(n)} 第${endDay}天連續上班${total}天`, n.id, endDay)
+          add('severe', `${label(n)} 第${endDay}天連續上班${total}天`, n.id, endDay)
         } else if (total === 5) {
-          add('warning', `${displayName(n)} 第${endDay}天連續上班5天`, n.id, endDay)
+          add('warning', `${label(n)} 第${endDay}天連續上班5天`, n.id, endDay)
         }
       }
       run = 0
@@ -83,21 +84,21 @@ export function auditSchedule(s: Schedule, nurses: Nurse[], cfg: Config): AuditR
       } else i++
     }
     if (places > 0) {
-      add('pattern', `${displayName(n)}${crossLabel(n, row, codes)} 有${places}處「一天上班一天休息」模式 (建議使用「逐日優先調整」功能優化)`, n.id)
+      add('pattern', `${label(n)}${crossLabel(n, row, codes)} 有${places}處「一天上班一天休息」模式 (建議使用「逐日優先調整」功能優化)`, n.id)
     }
 
     // 休息時間：相鄰兩天班別間隔需達最小休息時數（勞基法第 34 條）
     if (lastShift && isWork(row[0])) {
       const g = restGap(cfg, lastShift, row[0])
       if (g !== null && g < cfg.minRestHours) {
-        add('last', `${displayName(n)} 最後排班${n.last}，第1天${row[0]}班休息僅${Math.max(0, g)}小時（至少需${cfg.minRestHours}小時）`, n.id, 1)
+        add('last', `${label(n)} 最後排班${n.last}，第1天${row[0]}班休息僅${Math.max(0, g)}小時（至少需${cfg.minRestHours}小時）`, n.id, 1)
       }
     }
     for (let d = 1; d < DAYS; d++) {
       if (!isWork(row[d - 1]) || !isWork(row[d])) continue
       const g = restGap(cfg, row[d - 1], row[d])
       if (g !== null && g < cfg.minRestHours) {
-        add('severe', `${displayName(n)} 第${d}天${row[d - 1]}班接第${d + 1}天${row[d]}班，休息僅${Math.max(0, g)}小時（至少需${cfg.minRestHours}小時）`, n.id, d)
+        add('severe', `${label(n)} 第${d}天${row[d - 1]}班接第${d + 1}天${row[d]}班，休息僅${Math.max(0, g)}小時（至少需${cfg.minRestHours}小時）`, n.id, d)
       }
     }
 
@@ -105,7 +106,7 @@ export function auditSchedule(s: Schedule, nurses: Nurse[], cfg: Config): AuditR
     const worked = row.filter(isWork).length
     const diff = Math.abs(worked - n.targetDays)
     if (diff > 0 && n.home !== 'C') {
-      add('other', `${displayName(n)} 工作${worked}天，與目標${n.targetDays}天相差${diff}天`, n.id)
+      add('other', `${label(n)} 工作${worked}天，與目標${n.targetDays}天相差${diff}天`, n.id)
     }
   }
 

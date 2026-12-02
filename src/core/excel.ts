@@ -3,7 +3,7 @@ import type { Config, Nurse, Schedule } from './types'
 import { DAYS } from './types'
 import { dateOf, isHoliday, parseDayList } from './calendar'
 import { isWork } from './audit'
-import { displayName } from './nurse'
+import { makeLabeler } from './nurse'
 import { activeShifts, shiftDef } from './shifts'
 
 const WD = ['日', '一', '二', '三', '四', '五', '六']
@@ -23,6 +23,7 @@ export function buildTemplate(nurses: Nurse[]): ArrayBuffer {
 export function parseBlockedDates(buf: ArrayBuffer, nurses: Nurse[]): { nurses: Nurse[]; warnings: string[] } {
   const warnings: string[] = []
   const out = nurses.map(n => ({ ...n, blocked: [...n.blocked] }))
+  const label = makeLabeler(out)
   const wb = XLSX.read(buf, { type: 'array' })
   const sheet = wb.Sheets[wb.SheetNames[0]]
   const rows = sheet ? XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1 }) : []
@@ -36,7 +37,7 @@ export function parseBlockedDates(buf: ArrayBuffer, nurses: Nurse[]): { nurses: 
     }
     const parsed = parseDayList(String(r[2] ?? ''))
     n.blocked = parsed.days
-    if (parsed.invalid.length) warnings.push(`第${line}列（${displayName(n)}）：已忽略無效日期 ${parsed.invalid.join('、')}`)
+    if (parsed.invalid.length) warnings.push(`第${line}列（${label(n)}）：已忽略無效日期 ${parsed.invalid.join('、')}`)
   })
   return { nurses: out, warnings }
 }
@@ -51,11 +52,12 @@ export function exportSchedule(s: Schedule, nurses: Nurse[], cfg: Config): Array
   for (const c of act) head.push(['D', 'E', 'N'].includes(c) ? `${shiftDef(cfg, c)?.name ?? c}天數` : `${c}天數`)
   head.push('總天數', '目標天數', '假日off天數')
   const rows: (string | number)[][] = [head]
+  const label = makeLabeler(nurses)
   for (const n of nurses) {
     const row = s[n.id] ?? []
     const cnt = (x: string) => row.filter(c => c === x).length
     const holOff = row.filter((c, i) => c === 'off' && isHoliday(cfg, i + 1)).length
-    rows.push([displayName(n), n.title, n.last, ...row, ...act.map(cnt), row.filter(isWork).length, n.targetDays, holOff])
+    rows.push([label(n), n.title, n.last, ...row, ...act.map(cnt), row.filter(isWork).length, n.targetDays, holOff])
   }
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), '班表')

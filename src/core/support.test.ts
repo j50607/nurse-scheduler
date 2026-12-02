@@ -47,3 +47,12 @@ describe('buildStep1', () => {
     expect(r.message).toContain('無支援人力')
   })
 })
+
+describe('buildStep1 訊息用詞', () => {
+  it('結尾引導使用者按「自動排班」', () => {
+    const nurses = defaultNurses()
+    const cfg = defaultConfig()
+    cfg.support = { dToE: 3, eToN: 0, nToE: 0 }
+    expect(buildStep1(nurses, cfg).message).toContain('自動排班')
+  })
+})

@@ -56,3 +56,31 @@ describe('新班別（D8 / N8 / H9）排班', () => {
     expect(r.dailyCounts.H9.every(c => c.actual === 1)).toBe(true)
   })
 })
+
+describe('repairSchedule 邊界情況', () => {
+  it('名單為空時不丟例外，原樣回傳', () => {
+    const r = repairSchedule({}, [], prepared().cfg, { seed: 1 })
+    expect(r.schedule).toEqual({})
+    expect(r.remaining.length).toBeGreaterThan(0) // 沒有人，需求當然達不到
+  })
+  it('時間上限：無解的大名單會在上限內結束並標記 timedOut', () => {
+    const base = prepared()
+    const extra = Array.from({ length: 40 }, (_, i) => ({
+      id: 100 + i, name: `加${i}`, title: '護理師', last: '2off', role: 'Staff' as const, home: 'D', flex: false, targetDays: 18, blocked: [] as number[],
+    }))
+    const nurses = [...base.nurses, ...extra]
+    const cfg = base.cfg
+    cfg.demand.D = 60 // 無解
+    const first = generateSchedule(nurses, cfg, base.assignments)
+    const t = Date.now()
+    const r = repairSchedule(first, nurses, cfg, { seed: 1, timeBudgetMs: 200 })
+    expect(Date.now() - t).toBeLessThan(2500)
+    expect(r.timedOut).toBe(true)
+    expect(r.remaining.length).toBeGreaterThan(0)
+  })
+  it('沒有時間上限、且能解時 timedOut 為 false', () => {
+    const { nurses, cfg, assignments } = prepared()
+    const r = repairSchedule(generateSchedule(nurses, cfg, assignments), nurses, cfg, { seed: 1 })
+    expect(r.timedOut).toBe(false)
+  })
+})

@@ -26,17 +26,30 @@ export default defineComponent({
     const busy = ref(false)
 
     const generate = async () => {
+      if (!store.nurses.length) {
+        msg.value = '請先到「輸入設定」新增護理師，再按自動排班。'
+        return
+      }
       busy.value = true
       msg.value = '排班中，請稍候…'
-      await new Promise(r => setTimeout(r, 30))
-      const nurses = plain(store.nurses)
-      const cfg = plain(store.cfg)
-      const first = generateSchedule(nurses, cfg, store.assignments.value)
-      const { schedule, remaining } = repairSchedule(first, nurses, cfg)
-      store.schedule.value = schedule
-      store.report.value = auditSchedule(schedule, nurses, cfg)
-      msg.value = remaining.length ? `已生成班表，但仍有 ${remaining.length} 項未達成，可使用「手動調整模式」微調。` : '已生成班表，各班人數與天數皆符合需求。'
-      busy.value = false
+      try {
+        await new Promise(r => setTimeout(r, 30))
+        const nurses = plain(store.nurses)
+        const cfg = plain(store.cfg)
+        const first = generateSchedule(nurses, cfg, store.assignments.value)
+        const { schedule, remaining, timedOut } = repairSchedule(first, nurses, cfg, { timeBudgetMs: 2500 })
+        store.schedule.value = schedule
+        store.report.value = auditSchedule(schedule, nurses, cfg)
+        msg.value = !remaining.length
+          ? '已生成班表，各班人數與天數皆符合需求。'
+          : timedOut
+            ? `已盡力排班（上限 2.5 秒），仍有 ${remaining.length} 項未達成，可能是人力不足。可使用「手動調整模式」微調。`
+            : `已生成班表，但仍有 ${remaining.length} 項未達成，可使用「手動調整模式」微調。`
+      } catch (e) {
+        msg.value = `排班失敗：${(e as Error).message}`
+      } finally {
+        busy.value = false
+      }
     }
     const check = () => {
       if (!store.schedule.value) return
@@ -84,10 +97,7 @@ export default defineComponent({
         ElMessage.error('儲存失敗：瀏覽器可能停用了儲存空間（例如無痕模式）')
       }
     }
-    const back = () => {
-      store.page.value = 'input'
-    }
-    return { store, manual, picked, msg, busy, generate, check, toggleManual, onPick, back, exportXlsx, saveHistory, plain }
+    return { store, manual, picked, msg, busy, generate, check, toggleManual, onPick, exportXlsx, saveHistory, plain }
   },
 })
 </script>
@@ -96,18 +106,17 @@ export default defineComponent({
   <div class="page wide">
     <header class="hero" style="padding-bottom: 24px">
       <h1>四周班表</h1>
-      <p>第一步完成，按「生成完整班表」自動排班</p>
+      <p>確認資料後，按「自動排班」生成班表</p>
     </header>
     <el-alert v-if="store.step1Message.value" :title="store.step1Message.value" type="success" show-icon :closable="false" style="margin-bottom: 20px; white-space: pre-line" />
     <div class="bar">
-      <el-button type="primary" round size="large" :loading="busy" @click="generate">生成完整班表（第二步）</el-button>
+      <el-button type="primary" round size="large" :loading="busy" @click="generate">自動排班</el-button>
       <el-button round size="large" :disabled="!store.schedule.value" @click="check">檢查班表</el-button>
       <el-button round size="large" :type="manual ? 'warning' : 'default'" :disabled="!store.schedule.value" @click="toggleManual">{{ manual ? '結束手動調整' : '手動調整模式' }}</el-button>
       <el-button round size="large" :disabled="!store.schedule.value" @click="exportXlsx">匯出 Excel</el-button>
       <el-button round size="large" :disabled="!store.schedule.value" @click="saveHistory">儲存到歷史</el-button>
-      <el-button round size="large" plain @click="back">返回輸入</el-button>
     </div>
-    <el-alert v-if="msg" :title="msg" :type="msg.startsWith('無法') ? 'error' : 'info'" show-icon :closable="false" style="margin-bottom: 16px" />
+    <el-alert v-if="msg" :title="msg" :type="/^(無法|排班失敗)/.test(msg) ? 'error' : msg.startsWith('請先') ? 'warning' : 'info'" show-icon :closable="false" style="margin-bottom: 16px" />
     <ScheduleGrid
       v-if="store.schedule.value"
       :schedule="store.schedule.value"

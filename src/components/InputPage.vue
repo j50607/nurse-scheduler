@@ -56,6 +56,10 @@ export default defineComponent({
       out.forEach((n, i) => (nurses[i].targetDays = n.targetDays))
     }
     const step1 = () => {
+      if (!store.nurses.length) {
+        ElMessage.warning('請先新增至少一位護理師')
+        return
+      }
       const r = buildStep1(nurses, cfg)
       store.assignments.value = r.assignments
       store.step1Message.value = r.message
@@ -103,8 +107,8 @@ export default defineComponent({
 <template>
   <div class="page">
     <header class="hero">
-      <h1>護理排班，<br />三十分鐘完成。</h1>
-      <p>智慧護理人力排班與優化 · 支援人天數優先分配</p>
+      <h1>排班設定</h1>
+      <p>輸入人員與每日人數，算出天數後自動排班。</p>
     </header>
 
     <GuidePanel />
@@ -158,8 +162,9 @@ export default defineComponent({
 
     <DemandTable />
 
-    <section class="card">
-      <h2>Excel 匯入預約不上班日期</h2>
+    <section class="card tight">
+      <el-collapse>
+        <el-collapse-item title="進階：Excel 匯入預約不上班日期" name="excel">
       <p class="lead">先下載範本，在「預約不上班日期」欄以逗號填入編號 1–28，再匯入。</p>
       <div class="row">
         <el-upload :auto-upload="false" :limit="1" accept=".xlsx,.xls" :on-change="onFile" :show-file-list="true">
@@ -168,6 +173,8 @@ export default defineComponent({
         <el-button round @click="downloadTemplate">下載範本</el-button>
         <el-button type="primary" round @click="importExcel">匯入預約不上班日期</el-button>
       </div>
+    </el-collapse-item>
+      </el-collapse>
     </section>
 
     <section class="card">
@@ -195,7 +202,7 @@ export default defineComponent({
     <SupportPanel />
 
     <div class="center" style="margin: 40px 0">
-      <el-button type="primary" round size="large" style="padding: 26px 48px; font-size: 17px" @click="step1">四周班表第一步</el-button>
+      <el-button type="primary" round size="large" style="padding: 26px 48px; font-size: 17px" @click="step1">確認資料並前往排班</el-button>
       <p class="muted" style="margin-top: 12px">點擊後將進入排班表頁面，開始排班作業</p>
     </div>
 

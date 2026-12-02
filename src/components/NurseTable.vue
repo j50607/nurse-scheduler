@@ -1,17 +1,31 @@
 <script lang="ts">
-import { defineComponent } from 'vue'
+import { defineComponent, h } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useStore } from '../state'
 import { parseDayList } from '../core/calendar'
+import { NAME_MAX } from '../core/nurse'
+import { validateLast } from '../core/validate'
 
 export default defineComponent({
   name: 'NurseTable',
   setup() {
-    const { nurses, cfg, addNurse, removeLast } = useStore()
+    const { nurses, cfg, addNurse, removeLast, undoRemove } = useStore()
     const blockedText = (d: number[]) => d.join(', ')
     const setBlocked = (i: number, text: string) => {
       nurses[i].blocked = parseDayList(text).days
     }
-    return { cfg, nurses, addNurse, removeLast, blockedText, setBlocked }
+    const lastError = (t: string) => validateLast(t, cfg)
+    const onRemove = () => {
+      const n = removeLast()
+      if (!n) return
+      const msg = ElMessage({
+        type: 'info',
+        duration: 6000,
+        showClose: true,
+        message: h('span', [`已移除第 ${n.id} 位。`, h('a', { class: 'undo', onClick: () => { undoRemove(); msg.close() } }, '復原')]),
+      })
+    }
+    return { cfg, nurses, addNurse, onRemove, blockedText, setBlocked, lastError, NAME_MAX }
   },
 })
 </script>
@@ -23,13 +37,17 @@ export default defineComponent({
     <el-table :data="nurses" max-height="560" size="small">
       <el-table-column label="編號" prop="id" width="64" align="center" />
       <el-table-column label="姓名" min-width="110">
-        <template #default="{ row }"><el-input v-model="row.name" class="cellinput" placeholder="輸入姓名" /></template>
+        <template #default="{ row }"><el-input v-model="row.name" class="cellinput" placeholder="輸入姓名" :maxlength="NAME_MAX" /></template>
       </el-table-column>
       <el-table-column label="職稱" min-width="110">
         <template #default="{ row }"><el-input v-model="row.title" class="cellinput" /></template>
       </el-table-column>
       <el-table-column label="最後排班" width="100">
-        <template #default="{ row }"><el-input v-model="row.last" class="cellinput" /></template>
+        <template #default="{ row }">
+          <el-tooltip :disabled="!lastError(row.last)" :content="lastError(row.last)" placement="top">
+            <el-input v-model="row.last" class="cellinput" :class="{ invalid: !!lastError(row.last) }" placeholder="2off" />
+          </el-tooltip>
+        </template>
       </el-table-column>
       <el-table-column label="值班身份" width="120">
         <template #default="{ row }">
@@ -58,7 +76,7 @@ export default defineComponent({
     </el-table>
     <div class="row" style="margin-top: 16px">
       <el-button round @click="addNurse">新增護理師</el-button>
-      <el-button round type="danger" plain @click="removeLast">移除最後一位</el-button>
+      <el-button round type="danger" plain @click="onRemove">移除最後一位</el-button>
     </div>
   </section>
 </template>
